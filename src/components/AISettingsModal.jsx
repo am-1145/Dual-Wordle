@@ -32,7 +32,7 @@ export default function AISettingsModal({
     } catch (err) {
       setTestResult({
         ok: false,
-        msg: `${err.message}. Check GEMINI_API_KEY in .env / Netlify environment variables.`,
+        msg: `${err.message}. Check your server-side GEMINI_API_KEY configuration.`,
       });
     } finally {
       setTesting(false);
@@ -77,10 +77,8 @@ export default function AISettingsModal({
 
         <div className="space-y-4">
           <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-xs text-slate-300">
-            <code className="font-mono text-indigo-300">GEMINI_API_KEY</code> and{' '}
-            <code className="font-mono text-indigo-300">GEMINI_MODEL</code> are read strictly
-            from server-side <code className="font-mono text-indigo-300">.env</code> / Netlify
-            Environment Variables.
+            AI word generation uses a secure server-side Gemini endpoint so your API key is
+            never exposed to the browser.
           </div>
 
           <div>
