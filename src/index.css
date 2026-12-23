@@ -118,7 +118,7 @@
 }
 
 .animate-tile-flip {
-  animation: tile-flip 500ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: tile-flip 650ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
   transform-style: preserve-3d;
 }
 

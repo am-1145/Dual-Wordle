@@ -9,8 +9,8 @@ const STATUS_STYLES = {
   empty: 'border-slate-800/90 bg-slate-900/40 text-transparent',
 };
 
-export const REVEAL_STEP_MS = 220;
-export const REVEAL_TOTAL_MS = WORD_LENGTH * REVEAL_STEP_MS + 260;
+export const REVEAL_STEP_MS = 380;
+export const REVEAL_TOTAL_MS = WORD_LENGTH * REVEAL_STEP_MS + 350;
 
 export default function Grid({
   guesses = [],
@@ -31,7 +31,7 @@ export default function Grid({
     for (let i = 0; i < WORD_LENGTH; i++) {
       const t = setTimeout(() => {
         setRevealState({ row: revealingRow, count: i + 1 });
-      }, i * REVEAL_STEP_MS + 180);
+      }, i * REVEAL_STEP_MS + 290);
       timers.push(t);
     }
 
