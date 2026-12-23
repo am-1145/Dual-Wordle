@@ -1,13 +1,13 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
-import { handler as geminiWordHandler } from './netlify/functions/gemini-word.js'
+import geminiWordHandler from './api/gemini-word.js'
 
-function netlifyDevFunctionsPlugin() {
+function apiDevFunctionsPlugin() {
   return {
-    name: 'netlify-dev-functions',
+    name: 'api-dev-functions',
     configureServer(server) {
-      server.middlewares.use('/.netlify/functions/gemini-word', async (req, res) => {
+      server.middlewares.use('/api/gemini-word', async (req, res) => {
         const latestEnv = loadEnv('development', process.cwd(), '');
         if (latestEnv.GEMINI_API_KEY) process.env.GEMINI_API_KEY = latestEnv.GEMINI_API_KEY;
         if (latestEnv.GEMINI_MODEL) process.env.GEMINI_MODEL = latestEnv.GEMINI_MODEL;
@@ -16,21 +16,28 @@ function netlifyDevFunctionsPlugin() {
         for await (const chunk of req) {
           chunks.push(chunk);
         }
-        const body = Buffer.concat(chunks).toString('utf8');
+        const rawBody = Buffer.concat(chunks).toString('utf8');
 
-        const result = await geminiWordHandler({
-          httpMethod: req.method,
-          body,
+        const mockReq = {
+          method: req.method,
           headers: req.headers,
-        });
+          body: rawBody,
+        };
 
-        res.statusCode = result.statusCode || 200;
-        if (result.headers) {
-          for (const [k, v] of Object.entries(result.headers)) {
-            res.setHeader(k, v);
-          }
-        }
-        res.end(result.body);
+        const mockRes = {
+          statusCode: 200,
+          status(code) {
+            this.statusCode = code;
+            return this;
+          },
+          json(payload) {
+            res.statusCode = this.statusCode;
+            res.setHeader('Content-Type', 'application/json');
+            res.end(JSON.stringify(payload));
+          },
+        };
+
+        await geminiWordHandler(mockReq, mockRes);
       });
     },
   };
@@ -47,6 +54,6 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
-    plugins: [react(), tailwindcss(), netlifyDevFunctionsPlugin()],
+    plugins: [react(), tailwindcss(), apiDevFunctionsPlugin()],
   };
 });

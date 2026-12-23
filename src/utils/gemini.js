@@ -11,7 +11,7 @@ const clientPrefetchCache = new Map();
 const inFlightPrefetch = new Map();
 
 async function requestWordFromServer(theme, excludeWords) {
-  const res = await fetch('/.netlify/functions/gemini-word', {
+  const res = await fetch('/api/gemini-word', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ theme, excludeWords }),
